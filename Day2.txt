@@ -1,0 +1,90 @@
+TABLE1:employees
+
+CREATE TABLE employees (
+    emp_id INT PRIMARY KEY,
+    name VARCHAR(50),
+    dept_id INT,
+    salary INT,
+    city VARCHAR(50)
+);
+
+INSERT INTO employees (emp_id, name, dept_id, salary, city) VALUES
+(1, 'Arjun', 10, 60000, 'Hyd'),
+(2, 'Priya', 20, 75000, 'Chennai'),
+(3, 'Rahul', 10, 50000, 'Hyd'),
+(4, 'Sneha', 30, 90000, 'Mumbai'),
+(5, 'Kiran', NULL, 45000, 'Delhi'),
+(6, 'Divya', 20, 70000, 'Chennai');
+
+TASK::Retrieve the name and salary of all employees who work in city 'Hyd' or 
+earn more than 70000. Sort the result by salary in descending order.
+
+ANS::
+    SELECT name,salary
+    FROM employees
+    WHERE city='Hyd' OR salary>70000
+    ORDER BY DESC;
+_____________________________________________________________________________________________
+TABLE2: departments
+
+CREATE TABLE departments (
+    dept_id INT PRIMARY KEY,
+    dept_name VARCHAR(50),
+    budget INT
+);
+
+INSERT INTO departments (dept_id, dept_name, budget) VALUES
+(10, 'Engineering', 500000),
+(20, 'HR', 300000),
+(30, 'Finance', 400000),
+(40, 'Marketing', 200000);
+
+TASK::Find the department ID and the average salary for each department. Only show departments where the average salary is greater than 60000. Round the average to 2 
+decimal places.
+
+ANS::
+      SELECT dept_id,ROUND(AVG(budget),2) AS avg_salary
+      FROM departments
+      GROUP BY dept_name
+      HAVING avg_salary>60000;
+___________________________________________________________________________________________
+TABLE3: employees and departments 
+
+TASK::Join employees and departments tables. Display each employee's name, 
+their department name, and salary. Only include employees whose department
+ budget is greater than 300000.
+
+ANS::
+      SELECT e.name,d.dept_name,e.salary
+      FROM employees AS e
+      INNER JOIN departments AS d
+      ON e.dept_id=d.dept_id
+      WHERE d.budget>300000;
+___________________________________________________________________________________________
+TABLE4:projects
+
+CREATE TABLE projects (
+    proj_id INT PRIMARY KEY,
+    emp_id INT,
+    proj_name VARCHAR(50),
+    hours INT,
+    FOREIGN KEY (emp_id) REFERENCES employees(emp_id)
+);
+
+INSERT INTO projects (proj_id, emp_id, proj_name, hours) VALUES
+(101, 1, 'Alpha', 120),
+(102, 2, 'Beta', 80),
+(103, 1, 'Gamma', 60),
+(104, 4, 'Delta', 150),
+(105, 6, 'Epsilon', 90);
+
+TASK::Show every employee's name and the total number of projects they are assigned to. Include employees with zero projects as well. Display result ordered by project count descending.
+
+ANS::
+     SELECT e.name, COUNT(p.proj_id) AS total_projects
+     FROM employees e
+     LEFT JOIN projects p ON e.emp_id = p.emp_id
+     GROUP BY e.emp_id, e.name
+     ORDER BY total_projects DESC;
+
+    
